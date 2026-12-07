@@ -1,0 +1,14 @@
+{
+	"appId": "com.oto.capsulestudio",
+	"appName": "OTO Capsule Studio",
+	"webDir": "www",
+	"android": {
+		"backgroundColor": "#FAF8F5"
+	},
+	"plugins": {
+		"SystemBars": {
+			"insetsHandling": "native",
+			"initialViewportFitValueHint": "cover"
+		}
+	}
+}
