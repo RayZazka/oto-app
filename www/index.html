@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FAF8F5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>OTO Capsule Studio</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app" class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed z-[60] flex flex-col gap-2 pointer-events-none" style="right:max(20px, env(safe-area-inset-right, 0px)); bottom:calc(20px + env(safe-area-inset-bottom, 0px));"></div>
+
+  <!-- Top Sticky Minimalist Header -->
+  <header class="sticky z-40 bg-linen/90 backdrop-blur-md border-b border-sandDark" style="top: env(safe-area-inset-top, 0px);">
+    <div class="gutter">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+          <!-- Brand Logo -->
+          <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('wardrobe')">
+            <div class="w-9 h-9 rounded-full bg-espresso text-linen flex items-center justify-center font-serif text-xl tracking-wider">O</div>
+            <div>
+              <span class="font-serif text-2xl sm:text-3xl tracking-tight text-espresso block leading-none">OTO</span>
+              <span class="text-[10px] uppercase tracking-[0.2em] text-stoneMuted hidden sm:block mt-0.5">Capsule Studio</span>
+            </div>
+          </div>
+
+          <!-- Desktop Navigation Tabs -->
+          <nav class="hidden md:flex items-center bg-sand/70 p-1 rounded-full border border-sandDark" aria-label="Navigasi utama">
+            <button onclick="switchTab('wardrobe')" id="nav-wardrobe" class="nav-btn px-4 py-2 rounded-full text-xs font-semibold transition-all">Lemari Saya</button>
+            <button onclick="switchTab('stylist')" id="nav-stylist" class="nav-btn px-4 py-2 rounded-full text-xs font-semibold transition-all">Rekomendasi Outfit</button>
+            <button onclick="switchTab('canvas')" id="nav-canvas" class="nav-btn px-4 py-2 rounded-full text-xs font-semibold transition-all">Kanvas Look</button>
+            <button onclick="switchTab('packing')" id="nav-packing" class="nav-btn px-4 py-2 rounded-full text-xs font-semibold transition-all">Rencana Packing</button>
+          </nav>
+
+          <!-- Saved Looks Button -->
+          <div class="flex items-center gap-2">
+            <button onclick="openSavedDrawer()" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-sandDark hover:border-espresso/30 text-xs font-semibold text-espresso shadow-card transition-all">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5 text-cognac"></i>
+              <span class="hidden sm:inline">Koleksi Tersimpan</span>
+              <span id="saved-count-badge" class="bg-sand text-espresso px-2 py-0.5 rounded-full text-[11px] font-bold">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Navigation Bar -->
+        <div class="flex md:hidden overflow-x-auto gap-1.5 pb-3 pt-1 no-scrollbar">
+          <button onclick="switchTab('wardrobe')" id="m-nav-wardrobe" class="m-nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">Lemari Saya</button>
+          <button onclick="switchTab('stylist')" id="m-nav-stylist" class="m-nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">Rekomendasi Outfit</button>
+          <button onclick="switchTab('canvas')" id="m-nav-canvas" class="m-nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">Kanvas Look</button>
+          <button onclick="switchTab('packing')" id="m-nav-packing" class="m-nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">Rencana Packing</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 w-full gutter">
+    <div class="max-w-7xl w-full mx-auto py-6 sm:py-10">
+
+      <!-- ==================== TAB 1: LEMARI SAYA ==================== -->
+      <section id="tab-wardrobe" class="tab-section fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-sandDark">
+          <div>
+            <p class="text-xs uppercase tracking-[0.18em] text-cognac font-semibold mb-1">Koleksi Pribadi</p>
+            <h1 class="font-serif text-3xl sm:text-4xl text-espresso">Lemari Capsule Anda</h1>
+            <p class="text-sm text-stoneMuted mt-1">Kelola pakaian esensial untuk padu padan harian yang bebas pusing.</p>
+          </div>
+          <button onclick="openAddItemModal()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-espresso hover:bg-cognac text-linen text-xs font-semibold tracking-wide transition-colors shadow-editorial">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah Pakaian</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 my-6">
+          <div class="flex flex-wrap items-center gap-2" id="wardrobe-category-pills"></div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative flex-1 sm:w-56 min-w-[160px]">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-stoneMuted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="wardrobe-search" oninput="renderWardrobe()" placeholder="Cari pakaian..." class="w-full pl-9 pr-3.5 py-2 rounded-full bg-white border border-sandDark text-xs focus:outline-none focus:border-cognac" />
+            </div>
+            <select id="wardrobe-color-filter" onchange="renderWardrobe()" class="px-3.5 py-2 rounded-full bg-white border border-sandDark text-xs text-espresso focus:outline-none focus:border-cognac">
+              <option value="Semua">Semua Warna</option>
+              <option value="Putih">Putih & Krem</option>
+              <option value="Biru">Biru & Navy</option>
+              <option value="Netral">Cokelat, Pasir & Taupe</option>
+              <option value="Gelap">Hitam & Charcoal</option>
+              <option value="Hijau">Olive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div class="bg-sand/60 border border-sandDark rounded-2xl p-3.5 min-w-0">
+            <span class="text-[11px] text-stoneMuted block">Total Pakaian</span>
+            <span id="stat-total-items" class="font-serif text-2xl text-espresso">18</span>
+          </div>
+          <div class="bg-sand/60 border border-sandDark rounded-2xl p-3.5 min-w-0">
+            <span class="text-[11px] text-stoneMuted block">Potensi Kombinasi</span>
+            <span id="stat-combos" class="font-serif text-2xl text-cognac">144+ Look</span>
+          </div>
+          <div class="bg-sand/60 border border-sandDark rounded-2xl p-3.5 min-w-0">
+            <span class="text-[11px] text-stoneMuted block">Paling Sering Dipakai</span>
+            <span id="stat-most-worn" class="text-xs font-semibold text-espresso truncate block mt-1.5">Kaos Katun Putih</span>
+          </div>
+          <div class="bg-sand/60 border border-sandDark rounded-2xl p-3.5 min-w-0">
+            <span class="text-[11px] text-stoneMuted block">Skor Capsule</span>
+            <span id="stat-score" class="text-xs font-semibold text-emerald-800 bg-emerald-900/10 inline-block px-2 py-0.5 rounded-full mt-1">94% Sangat Serbaguna</span>
+          </div>
+        </div>
+
+        <div id="wardrobe-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5"></div>
+      </section>
+
+      <!-- ==================== TAB 2: REKOMENDASI OUTFIT ==================== -->
+      <section id="tab-stylist" class="tab-section hidden fade-in">
+        <div class="pb-6 border-b border-sandDark flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-[0.18em] text-cognac font-semibold mb-1">Penata Gaya Editorial</p>
+            <h1 class="font-serif text-3xl sm:text-4xl text-espresso">Rekomendasi Outfit & Wear It Guide</h1>
+            <p class="text-sm text-stoneMuted mt-1">Pilih agenda hari ini dan biarkan OTO meracik komposisi terbaik dari lemari Anda.</p>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <label class="text-xs font-semibold uppercase tracking-wider text-stoneMuted block mb-3">1. Pilih Agenda / Suasana</label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="occasion-cards"></div>
+        </div>
+
+        <div class="mt-5 p-4 rounded-2xl bg-sand/70 border border-sandDark flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 min-w-0">
+            <label for="lock-item-select" class="text-xs font-semibold text-espresso flex items-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="lock" class="w-3.5 h-3.5 text-cognac"></i>
+              <span>Kunci 1 Item Favorit:</span>
+            </label>
+            <select id="lock-item-select" onchange="generateStyledOutfit()" class="w-full sm:max-w-xs px-3.5 py-2 rounded-full bg-white border border-sandDark text-xs text-espresso focus:outline-none focus:border-cognac">
+              <option value="">Bebas (Pilihkan Semua oleh OTO)</option>
+            </select>
+          </div>
+          <button onclick="generateStyledOutfit()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-espresso hover:bg-cognac text-linen text-xs font-semibold transition-all shadow-card">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+            <span>Acak Ulang / Buat Outfit</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+          <!-- Flat-lay Outfit Display Card -->
+          <div class="lg:col-span-7 flex flex-col min-w-0">
+            <div class="bg-sand rounded-3xl border border-sandDark p-5 sm:p-8 relative overflow-hidden min-h-[460px] sm:min-h-[520px] flex flex-col justify-between shadow-editorial">
+              <div class="flex items-start justify-between gap-3 z-10">
+                <div class="min-w-0">
+                  <span id="stylist-occasion-tag" class="inline-block px-3 py-1 rounded-full bg-white/90 text-[11px] font-semibold text-cognac border border-sandDark">Kuliah & Kantor</span>
+                  <h2 id="stylist-look-title" class="font-serif text-2xl sm:text-3xl text-espresso mt-2">Smart-Casual Terstruktur</h2>
+                </div>
+                <button onclick="saveCurrentStylistLook()" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-espresso hover:text-linen text-espresso border border-sandDark text-xs font-semibold transition-all shadow-pill">
+                  <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+                  <span>Simpan Look</span>
+                </button>
+              </div>
+
+              <div id="stylist-flatlay-stage" class="relative w-full my-3" style="aspect-ratio: 4 / 3;"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-sandDark/70 z-10 text-xs text-stoneMuted">
+                <span>Klik item untuk melihat detail bahan & warna</span>
+                <button onclick="markOutfitAsWorn()" class="text-cognac font-semibold hover:underline flex items-center gap-1">
+                  <i data-lucide="circle-check" class="w-3.5 h-3.5"></i>
+                  <span>Tandai Dipakai Hari Ini</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wear It Guide Panel -->
+          <div class="lg:col-span-5 flex flex-col gap-4 min-w-0">
+            <div class="bg-white rounded-3xl border border-sandDark p-6 shadow-editorial flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2 pb-4 border-b border-sandDark">
+                  <div class="w-7 h-7 rounded-full bg-cognac/10 text-cognac flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-serif text-xl text-espresso leading-none">Wear It Guide</h3>
+                    <span class="text-[11px] text-stoneMuted">Panduan eksekusi gaya ala stylist</span>
+                  </div>
+                </div>
+
+                <div class="mt-5">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-cognac flex items-center gap-1.5 mb-2">
+                    <i data-lucide="scissors" class="w-3.5 h-3.5"></i><span>Trik Styling</span>
+                  </h4>
+                  <ul id="guide-tricks" class="space-y-2 text-xs text-espresso/90 leading-relaxed"></ul>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-sandDark/60">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-cognac flex items-center gap-1.5 mb-2">
+                    <i data-lucide="palette" class="w-3.5 h-3.5"></i><span>Kenapa Ini Cocok</span>
+                  </h4>
+                  <p id="guide-why" class="text-xs text-stoneMuted leading-relaxed"></p>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-sandDark/60">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-cognac flex items-center gap-1.5 mb-2.5">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Mirror Check</span>
+                  </h4>
+                  <div id="guide-mirror-check" class="space-y-2"></div>
+                </div>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-sandDark">
+                <button onclick="sendCurrentOutfitToCanvas()" class="w-full py-2.5 px-4 rounded-full bg-sand hover:bg-sandDark text-espresso text-xs font-semibold transition-colors flex items-center justify-center gap-2">
+                  <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                  <span>Sesuaikan Posisi di Kanvas Look</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: KANVAS LOOK ==================== -->
+      <section id="tab-canvas" class="tab-section hidden fade-in">
+        <div class="pb-6 border-b border-sandDark flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-[0.18em] text-cognac font-semibold mb-1">Studio Flat-Lay Manual</p>
+            <h1 class="font-serif text-3xl sm:text-4xl text-espresso">Kanvas Look</h1>
+            <p class="text-sm text-stoneMuted mt-1">Susun, geser, dan atur skala pakaian sesuka hati untuk membuat sampul look editorial.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="clearManualCanvas()" class="px-4 py-2.5 rounded-full bg-white border border-sandDark hover:border-espresso/40 text-xs font-semibold text-stoneMuted hover:text-espresso transition-colors">Bersihkan Kanvas</button>
+            <button onclick="saveManualCanvasLook()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-espresso hover:bg-cognac text-linen text-xs font-semibold transition-colors shadow-editorial">
+              <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+              <span>Simpan Look</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+          <!-- Left Picker -->
+          <div class="lg:col-span-4 bg-white rounded-3xl border border-sandDark p-4 sm:p-5 flex flex-col h-[520px] shadow-card min-w-0">
+            <div class="flex items-center justify-between pb-3 border-b border-sandDark">
+              <h3 class="font-serif text-xl text-espresso">Pilih Pakaian</h3>
+              <span class="text-[11px] text-stoneMuted">Klik untuk tambah</span>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto py-3 no-scrollbar" id="canvas-picker-cats"></div>
+            <div id="canvas-picker-grid" class="grid grid-cols-2 gap-2.5 overflow-y-auto pr-1 flex-1 content-start"></div>
+          </div>
+
+          <!-- Right Interactive Look Cover Canvas -->
+          <div class="lg:col-span-8 flex flex-col gap-3 min-w-0">
+            <div class="bg-white rounded-2xl border border-sandDark p-3 sm:p-4 flex flex-col gap-3 shadow-card">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <label for="canvas-title" class="text-xs font-semibold text-espresso whitespace-nowrap">Judul look</label>
+                <input id="canvas-title" type="text" maxlength="40" value="Look Hari Ini" oninput="updateCanvasTitle()" class="flex-1 min-w-0 px-3.5 py-2 rounded-full bg-linen border border-sandDark text-xs focus:outline-none focus:border-cognac" />
+              </div>
+              <div id="canvas-controls" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 pt-3 border-t border-sandDark/70">
+                <div class="sm:col-span-2 flex items-center justify-between gap-2">
+                  <span id="canvas-sel-name" class="text-xs font-semibold text-espresso truncate">Pilih satu item di kanvas untuk mengatur</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="bringSelectedToFront()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sand hover:bg-sandDark text-[11px] font-semibold text-espresso transition-colors">
+                      <i data-lucide="bring-to-front" class="w-3 h-3"></i><span>Ke Depan</span>
+                    </button>
+                    <button onclick="removeSelectedFromCanvas()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sand hover:bg-sandDark text-[11px] font-semibold text-espresso transition-colors">
+                      <i data-lucide="trash-2" class="w-3 h-3"></i><span>Hapus</span>
+                    </button>
+                  </div>
+                </div>
+                <label class="flex items-center gap-3 text-[11px] text-stoneMuted">
+                  <span class="w-14 shrink-0">Ukuran</span>
+                  <input id="canvas-size" type="range" min="12" max="60" value="30" oninput="applyCanvasControls()" class="flex-1 min-w-0" disabled />
+                </label>
+                <label class="flex items-center gap-3 text-[11px] text-stoneMuted">
+                  <span class="w-14 shrink-0">Rotasi</span>
+                  <input id="canvas-rot" type="range" min="-45" max="45" value="0" oninput="applyCanvasControls()" class="flex-1 min-w-0" disabled />
+                </label>
+              </div>
+            </div>
+
+            <div id="look-canvas" class="relative w-full overflow-hidden rounded-3xl border border-sandDark bg-sand shadow-editorial" style="aspect-ratio: 4 / 3; touch-action: none;">
+              <div class="absolute left-4 top-3 sm:left-6 sm:top-5 z-[100] pointer-events-none">
+                <p class="text-[10px] uppercase tracking-[0.2em] text-stoneMuted">OTO Capsule Studio</p>
+                <p id="canvas-cover-title" class="font-serif text-2xl sm:text-4xl text-espresso leading-tight">Look Hari Ini</p>
+              </div>
+              <div id="canvas-empty" class="absolute inset-0 hidden items-center justify-center text-center px-8 pointer-events-none">
+                <p class="text-sm text-stoneMuted max-w-xs">Kanvas masih kosong. Pilih pakaian di panel kiri untuk mulai menyusun look.</p>
+              </div>
+              <div id="canvas-items" class="absolute inset-0"></div>
+            </div>
+            <p class="text-[11px] text-stoneMuted">Seret item untuk memindahkan. Tekan Delete untuk menghapus item yang dipilih.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: RENCANA PACKING ==================== -->
+      <section id="tab-packing" class="tab-section hidden fade-in">
+        <div class="pb-6 border-b border-sandDark">
+          <p class="text-xs uppercase tracking-[0.18em] text-cognac font-semibold mb-1">Capsule Perjalanan</p>
+          <h1 class="font-serif text-3xl sm:text-4xl text-espresso">Rencana Packing</h1>
+          <p class="text-sm text-stoneMuted mt-1">Pilih pakaian secukupnya dari lemari Anda sesuai lama perjalanan, cuaca, dan jenis acara.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+          <!-- Form -->
+          <div class="lg:col-span-4 min-w-0">
+            <div class="bg-white rounded-3xl border border-sandDark p-5 sm:p-6 shadow-card flex flex-col gap-5">
+              <div>
+                <label for="pk-dest" class="text-xs font-semibold uppercase tracking-wider text-stoneMuted block mb-2">Tujuan</label>
+                <input id="pk-dest" type="text" value="Yogyakarta" oninput="pack.dest=this.value; renderPacking()" placeholder="Contoh: Bandung" class="w-full px-3.5 py-2.5 rounded-full bg-linen border border-sandDark text-xs focus:outline-none focus:border-cognac" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label for="pk-days" class="text-xs font-semibold uppercase tracking-wider text-stoneMuted">Lama perjalanan</label>
+                  <span id="pk-days-label" class="font-serif text-xl text-espresso">4 hari</span>
+                </div>
+                <input id="pk-days" type="range" min="1" max="21" value="4" oninput="pack.days=+this.value; renderPacking()" class="w-full" />
+              </div>
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-stoneMuted block mb-2">Jenis perjalanan</span>
+                <div id="pk-trip" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-stoneMuted block mb-2">Cuaca tujuan</span>
+                <div id="pk-climate" class="flex flex-wrap gap-2"></div>
+              </div>
+              <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <span class="text-xs text-espresso">Ada layanan laundry di tujuan</span>
+                <input id="pk-laundry" type="checkbox" onchange="pack.laundry=this.checked; renderPacking()" class="w-4 h-4" style="accent-color:#854D27" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Results -->
+          <div class="lg:col-span-8 flex flex-col gap-4 min-w-0">
+            <div class="grid grid-cols-3 gap-3">
+              <div class="bg-sand/60 border border-sandDark rounded-2xl p-3.5 min-w-0">
+                <span class="text-[11px] text-stoneMuted block">Total Potong</span>
+                <span id="pk-stat-pieces" class="font-serif text-2xl text-espresso">0</span>
+              </div>
+              <div class="bg-sand/60 border border-sandDark rounded-2xl p-3.5 min-w-0">
+                <span class="text-[11px] text-stoneMuted block">Look Tersedia</span>
+                <span id="pk-stat-looks" class="font-serif text-2xl text-cognac">0</span>
+              </div>
+              <div class="bg-sand/60 border border-sandDark rounded-2xl p-3.5 min-w-0">
+                <span class="text-[11px] text-stoneMuted block">Perkiraan Berat</span>
+                <span id="pk-stat-weight" class="font-serif text-2xl text-espresso">0 kg</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-sandDark p-5 sm:p-6 shadow-card">
+              <div class="flex items-center justify-between gap-3 mb-2">
+                <h3 id="pk-title" class="font-serif text-2xl text-espresso">Daftar Pakaian</h3>
+                <span id="pk-progress-text" class="text-xs font-semibold text-cognac whitespace-nowrap">0 dari 0 siap</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-sand overflow-hidden mb-3">
+                <div id="pk-progress-bar" class="h-full bg-cognac rounded-full transition-all" style="width:0%"></div>
+              </div>
+              <p id="pk-tip" class="text-xs text-stoneMuted leading-relaxed mb-5"></p>
+              <div id="pk-list" class="flex flex-col gap-5"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-sandDark p-5 sm:p-6 shadow-card">
+              <h3 class="font-serif text-xl text-espresso mb-3">Perlengkapan Lain</h3>
+              <div id="pk-essentials" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="gutter border-t border-sandDark">
+    <div class="max-w-7xl mx-auto py-5 text-[11px] text-stoneMuted flex flex-wrap items-center justify-between gap-2">
+      <span>OTO Capsule Studio</span>
+      <span>Data lemari dan look tersimpan di browser ini.</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ==================== SAVED LOOKS DRAWER ==================== -->
+<div id="saved-drawer" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-espresso/40" onclick="closeSavedDrawer()"></div>
+  <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-linen border-l border-sandDark shadow-pill flex flex-col" style="padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-right: env(safe-area-inset-right, 0px);" role="dialog" aria-label="Koleksi tersimpan">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-sandDark">
+      <div>
+        <p class="text-[10px] uppercase tracking-[0.2em] text-cognac font-semibold">Arsip Look</p>
+        <h2 class="font-serif text-2xl text-espresso leading-tight">Koleksi Tersimpan</h2>
+      </div>
+      <button onclick="closeSavedDrawer()" aria-label="Tutup" class="p-2 rounded-full hover:bg-sand text-espresso"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div id="saved-list" class="flex-1 overflow-y-auto p-5 flex flex-col gap-4"></div>
+  </aside>
+</div>
+
+<!-- ==================== ITEM DETAIL MODAL ==================== -->
+<div id="detail-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center">
+  <div class="absolute inset-0 bg-espresso/40" onclick="closeDetail()"></div>
+  <div class="relative w-full sm:max-w-md bg-linen rounded-t-3xl sm:rounded-3xl border border-sandDark shadow-pill max-h-[92vh] overflow-y-auto" style="padding-bottom: env(safe-area-inset-bottom, 0px);" role="dialog" aria-label="Detail pakaian">
+    <div id="detail-body" class="p-5 sm:p-6"></div>
+  </div>
+</div>
+
+<!-- ==================== ADD ITEM MODAL ==================== -->
+<div id="add-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center">
+  <div class="absolute inset-0 bg-espresso/40" onclick="closeAddItemModal()"></div>
+  <form onsubmit="submitAddItem(event)" class="relative w-full sm:max-w-lg bg-linen rounded-t-3xl sm:rounded-3xl border border-sandDark shadow-pill max-h-[92vh] overflow-y-auto" style="padding-bottom: env(safe-area-inset-bottom, 0px);" aria-label="Tambah pakaian">
+    <div class="p-5 sm:p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-2xl text-espresso">Tambah Pakaian</h2>
+        <button type="button" onclick="closeAddItemModal()" aria-label="Tutup" class="p-2 rounded-full hover:bg-sand"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="grid grid-cols-[110px_1fr] gap-4 items-center">
+        <div id="ai-preview" class="aspect-square bg-sand rounded-2xl p-3"></div>
+        <div class="min-w-0">
+          <label for="ai-name" class="text-[11px] font-semibold text-stoneMuted block mb-1.5">Nama pakaian</label>
+          <input id="ai-name" type="text" required maxlength="40" placeholder="Contoh: Kemeja Flanel Merah" class="w-full px-3.5 py-2.5 rounded-full bg-white border border-sandDark text-xs focus:outline-none focus:border-cognac" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="ai-cat" class="text-[11px] font-semibold text-stoneMuted block mb-1.5">Kategori</label>
+          <select id="ai-cat" onchange="syncAddShapes()" class="w-full px-3.5 py-2.5 rounded-full bg-white border border-sandDark text-xs focus:outline-none focus:border-cognac"></select>
+        </div>
+        <div>
+          <label for="ai-shape" class="text-[11px] font-semibold text-stoneMuted block mb-1.5">Jenis</label>
+          <select id="ai-shape" onchange="updateAddPreview()" class="w-full px-3.5 py-2.5 rounded-full bg-white border border-sandDark text-xs focus:outline-none focus:border-cognac"></select>
+        </div>
+        <div>
+          <label for="ai-material" class="text-[11px] font-semibold text-stoneMuted block mb-1.5">Bahan</label>
+          <input id="ai-material" type="text" maxlength="30" placeholder="Contoh: Katun, Linen, Kulit" class="w-full px-3.5 py-2.5 rounded-full bg-white border border-sandDark text-xs focus:outline-none focus:border-cognac" />
+        </div>
+        <div>
+          <label for="ai-formal" class="text-[11px] font-semibold text-stoneMuted block mb-1.5">Tingkat formal</label>
+          <select id="ai-formal" class="w-full px-3.5 py-2.5 rounded-full bg-white border border-sandDark text-xs focus:outline-none focus:border-cognac">
+            <option value="1">Santai</option>
+            <option value="2" selected>Smart-casual</option>
+            <option value="3">Formal</option>
+          </select>
+        </div>
+        <div>
+          <label for="ai-warm" class="text-[11px] font-semibold text-stoneMuted block mb-1.5">Ketebalan</label>
+          <select id="ai-warm" class="w-full px-3.5 py-2.5 rounded-full bg-white border border-sandDark text-xs focus:outline-none focus:border-cognac">
+            <option value="1">Ringan</option>
+            <option value="2" selected>Sedang</option>
+            <option value="3">Tebal</option>
+          </select>
+        </div>
+        <div>
+          <label for="ai-hex" class="text-[11px] font-semibold text-stoneMuted block mb-1.5">Warna</label>
+          <div class="flex items-center gap-2">
+            <input id="ai-hex" type="color" value="#854D27" oninput="updateAddPreview()" class="w-10 h-9 rounded-full" />
+            <span id="ai-hex-label" class="text-xs text-stoneMuted">#854D27</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="ai-swatches" class="flex flex-wrap gap-2"></div>
+
+      <button type="submit" class="mt-1 w-full py-3 rounded-full bg-espresso hover:bg-cognac text-linen text-xs font-semibold transition-colors">Simpan ke Lemari</button>
+    </div>
+  </form>
+</div>
+
+
+<script src="vendor/lucide.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
